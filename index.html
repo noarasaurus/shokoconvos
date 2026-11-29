@@ -2043,8 +2043,16 @@ html.yardlock,html.yardlock body{overflow:hidden!important;overscroll-behavior:n
 
   /* ---------- תנועה: הקרס מתנדנד והכדורים זזים עם הטלפון ---------- */
   var tiltT=0,tiltC=0,tiltOn=false,swX=0,swY=0,lastTilt=-99;
-  function tiltStart(){}
-
+  function tiltStart(){
+    if(tiltOn)return;tiltOn=true;
+    window.addEventListener('deviceorientation',function(e){if(e.gamma==null)return;tiltT=Math.max(-1,Math.min(1,e.gamma/28))*10});
+  }
+  function tiltAsk(){
+    var D=window.DeviceOrientationEvent;if(!D||reduced())return;
+    tiltStart();
+    if(typeof D.requestPermission==='function'){try{D.requestPermission().catch(function(){})}catch(e){}}
+  }
+  document.addEventListener('click',tiltAsk,{once:true});
   function motionLoop(ts){
     requestAnimationFrame(motionLoop);
     if(document.hidden||reduced())return;
